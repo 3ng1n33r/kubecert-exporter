@@ -21,9 +21,13 @@ spec:
         operator: "Exists"
         effect: "NoSchedule"
       priorityClassName: "system-node-critical"
+      automountServiceAccountToken: false
+      hostPID: false
+      hostIPC: false
+      hostNetwork: false
       containers:
       - name: exporter
-        image: pitipiwpiwwiwwiw/kubecert-exporter:0.1
+        image: pitipiwpiwwiwwiw/kubecert-exporter:0.2
         livenessProbe:
           httpGet:
             path: /healthz
@@ -34,13 +38,21 @@ spec:
           timeoutSeconds: 1
         resources:
           requests:
-            cpu: 10m
+            cpu: 50m
             memory: 32Mi
           limits:
             cpu: 100m
             memory: 64Mi
         securityContext:
           runAsUser: 0
+          allowPrivilegeEscalation: false
+          privileged: false
+          readOnlyRootFilesystem: true
+          capabilities:
+            drop:
+              - ALL
+            add:
+              - DAC_READ_SEARCH
         ports:
         - name: http
           containerPort: 9100
@@ -53,6 +65,15 @@ spec:
           - name: etcd-pki
             mountPath: /etc/etcd/pki
             readOnly: true
+          - name: admin-conf
+            mountPath: /etc/kubernetes/admin.conf
+            readOnly: true
+          - name: controller-manager-conf
+            mountPath: /etc/kubernetes/controller-manager.conf
+            readOnly: true
+          - name: scheduler-conf
+            mountPath: /etc/kubernetes/scheduler.conf
+            readOnly: true
       volumes:
         - name: config
           configMap:
@@ -63,3 +84,16 @@ spec:
         - name: etcd-pki
           hostPath:
             path: /etc/etcd/pki
+        - name: admin-conf
+          hostPath:
+            path: /etc/kubernetes/admin.conf
+            type: File
+        - name: controller-manager-conf
+          hostPath:
+            path: /etc/kubernetes/controller-manager.conf
+            type: File
+        - name: scheduler-conf
+          hostPath:
+            path: /etc/kubernetes/scheduler.conf
+            type: File
+

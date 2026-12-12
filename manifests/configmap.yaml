@@ -23,6 +23,10 @@ data:
         path: /etc/kubernetes/pki/front-proxy-client.crt
         group: control-plane
 
+      - name: front-proxy-ca
+        path: /etc/kubernetes/pki/front-proxy-ca.crt
+        group: control-plane
+
       - name: ca
         path: /etc/kubernetes/pki/ca.crt
         group: control-plane
@@ -38,3 +42,15 @@ data:
       - name: etcd-ca
         path: /etc/etcd/pki/ca.crt
         group: etcd-external
+
+      - name: admin
+        path: /etc/kubernetes/admin.conf
+        group: config
+
+      - name: controller-manager
+        path: /etc/kubernetes/controller-manager.conf
+        group: config
+
+      - name: scheduler
+        path: /etc/kubernetes/scheduler.conf
+        group: config
